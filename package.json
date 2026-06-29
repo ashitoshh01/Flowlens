@@ -1,0 +1,21 @@
+{
+  "name": "flowlens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FlowLens — Live UI interaction monitoring for Next.js developers",
+  "scripts": {
+    "dev": "pnpm --filter @flowlens/cli run dev watch",
+    "build": "pnpm -r run build",
+    "build:agent": "pnpm --filter @flowlens/browser-agent run build",
+    "build:core": "pnpm --filter @flowlens/core run build",
+    "build:cli": "pnpm --filter @flowlens/cli run build",
+    "build:plugin": "pnpm --filter @flowlens/next run build",
+    "build:all": "pnpm build:agent && pnpm build:core && pnpm build:plugin && pnpm build:cli",
+    "clean": "pnpm -r exec rm -rf dist node_modules/.cache"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@9.15.4"
+}

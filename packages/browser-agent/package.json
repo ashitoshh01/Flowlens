@@ -1,0 +1,15 @@
+{
+  "name": "@flowlens/browser-agent",
+  "version": "1.0.0",
+  "description": "FlowLens browser agent — captures UI interactions and sends to WebSocket",
+  "type": "module",
+  "main": "./dist/agent.global.js",
+  "scripts": {
+    "build": "tsup src/agent.ts --format iife --global-name FlowLensAgent --outDir dist --clean --no-splitting --minify",
+    "dev": "tsup src/agent.ts --format iife --global-name FlowLensAgent --outDir dist --watch"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@flowlens/cli",
+  "version": "1.0.0",
+  "description": "FlowLens CLI — Live UI interaction monitoring",
+  "type": "module",
+  "bin": {
+    "flowlens": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "@flowlens/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}
