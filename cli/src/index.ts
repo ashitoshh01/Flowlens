@@ -21,7 +21,12 @@ program
     const wsPort = parseInt(options.wsPort, 10);
     const dir = options.dir;
 
-    await startFlowLens({ port, wsPort, dir });
+    try {
+      await startFlowLens({ port, wsPort, dir });
+    } catch (err: any) {
+      process.stderr.write(`\n✖ Failed to start FlowLens: ${err.message}\n`);
+      process.exit(1);
+    }
   });
 
 program.parse(process.argv);

@@ -1,7 +1,7 @@
 import { FlowLensWSServer, type FlowLensEvent } from "./ws-server.js";
 import { startNextDev, stopNextDev } from "./watcher.js";
-import { renderEvent, renderBanner, renderReady } from "./renderer.js";
-import ora from "ora";
+import { renderEvent, renderBanner, renderReady, setTUI } from "./renderer.js";
+import { FlowLensTUI } from "./tui.js";
 
 export type { FlowLensEvent };
 
@@ -14,7 +14,30 @@ export interface FlowLensOptions {
 export async function startFlowLens(options: FlowLensOptions): Promise<void> {
   const { port, wsPort, dir } = options;
 
-  // Show banner
+  // Initialize TUI
+  const tui = new FlowLensTUI(port, wsPort);
+  setTUI(tui);
+  tui.init();
+
+  // Override console.log to intercept logs without breaking TUI
+  const originalLog = console.log;
+  console.log = (...args: any[]) => {
+    const msg = typeof args[0] === 'string' ? args[0] : String(args[0]);
+    if (msg.includes('Browser agent connected') || msg.includes('Browser agent disconnected')) {
+      const match = msg.match(/\((\d+)\s+active\)/);
+      if (match && match[1]) {
+        tui.updateAgentCount(parseInt(match[1], 10));
+      }
+    }
+  };
+
+  // Override console.error
+  const originalError = console.error;
+  console.error = (...args: any[]) => {
+    // Suppressed to not break TUI
+  };
+
+  // Show banner (now no-op via renderer.ts)
   renderBanner(port, wsPort);
 
   // Start WebSocket server
@@ -26,45 +49,23 @@ export async function startFlowLens(options: FlowLensOptions): Promise<void> {
     renderEvent(event);
   });
 
-  // Start Next.js with a loading spinner
-  const spinner = ora({
-    text: "  Starting Next.js dev server...",
-    color: "cyan",
-    indent: 2,
-  }).start();
-
   startNextDev({
     port,
     dir,
     onReady: () => {
-      spinner.stop();
       renderReady();
     },
   });
 
-  // Set up a timeout to stop spinner if Next.js takes too long to report ready
-  setTimeout(() => {
-    if (spinner.isSpinning) {
-      spinner.stop();
-      renderReady();
-    }
-  }, 30000);
-
   // Graceful shutdown
   const shutdown = () => {
-    console.log("\n");
-    const shutdownSpinner = ora({
-      text: "  Shutting down FlowLens...",
-      color: "yellow",
-      indent: 2,
-    }).start();
-
     stopNextDev();
     wsServer.stop();
-
-    shutdownSpinner.succeed("  FlowLens stopped. Goodbye! 👋");
+    tui.destroy();
     process.exit(0);
   };
+
+  tui.onQuit = shutdown;
 
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);

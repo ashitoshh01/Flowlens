@@ -11,7 +11,7 @@ FlowLens watches your running Next.js app and shows real-time interaction events
 - ⌨️ **Input detection** — Debounced input capture with password masking
 - 📤 **Form submissions** — Logs form submit events with component context
 - 🌳 **Visible UI tree** — IntersectionObserver-powered component visibility tracking
-- 🎨 **Beautiful terminal output** — Color-coded, formatted events with chalk
+- 📊 **Interactive TUI Dashboard** — Full-screen, navigable terminal UI built with `neo-blessed`
 - ♻️ **Auto-reconnect** — Browser agent reconnects automatically if WebSocket drops
 - 🧹 **Graceful shutdown** — Ctrl+C cleanly kills both FlowLens and Next.js
 
@@ -44,29 +44,27 @@ node cli/dist/index.js watch --dir apps/demo
 
 Then open http://localhost:3000 and interact with the app. Watch your terminal light up!
 
-## 📋 Terminal Output
+## 📊 Interactive TUI Dashboard
 
-```
-🟢 FlowLens v1.0 — Watching http://localhost:3000
-🌐 WebSocket Server running on ws://localhost:3001
-════════════════════════════════════════════════════
-✔ FlowLens is ready! Interact with your app to see events below.
-════════════════════════════════════════════════════
+FlowLens features a full-screen, interactive Terminal UI (TUI) built with `neo-blessed`, replacing standard console logs with a structured, navigable dashboard.
 
-[16:34:43] 🖱  CLICK
-           Element    <button id="login-btn" type="submit">🔐 Sign In</button>
-           Component  LoginForm
-           File       src/app/components/LoginForm.tsx
-           Page       /login
-           Visible UI RootLayout › NavBar › LoginPage › LoginForm
-────────────────────────────────────────────────────
+### Dashboard Layout
 
-[16:34:46] 🔀 NAVIGATE
-           From       /login
-           To         /dashboard
-           Trigger    history.pushState()
-────────────────────────────────────────────────────
-```
+- **🟢 Header:** Displays connection status, active ports, and connected browser agents.
+- **📋 Live Events (Left Panel):** A scrolling list of real-time events showing time, event type (🖱 CLICK, 🔀 NAV, ⌨ INPUT, 📤 SUBMIT), and the active page.
+- **🔍 Event Detail (Right Panel):** Select an event to see deep details:
+  - What was clicked/typed
+  - Exact React component name
+  - Source file path
+  - Currently visible components (IntersectionObserver UI tree)
+- **📈 Stats Bar (Bottom Panel):** Live counters for Total Events, Clicks, Navigations, Inputs, Submits, and the Active Page.
+
+### Keyboard Controls
+
+- `↑` / `↓` : Navigate the event list
+- `Enter` : Select an event to view full details
+- `C` : Clear all events
+- `Q` or `Ctrl+C` : Quit FlowLens and cleanly shut down Next.js
 
 ## 🔧 CLI Options
 
@@ -86,7 +84,7 @@ Options:
 3. The `@flowlens/next` plugin injects the browser agent into every page via webpack
 4. When a user opens the app, the agent connects to the WebSocket server
 5. User interactions are captured, annotated with component/file metadata, and sent to the server
-6. The server renders each event beautifully in the terminal
+6. The TUI dashboard renders live events and detailed metadata in the terminal
 
 ## 🧩 Adding FlowLens to Your App
 
